@@ -222,11 +222,11 @@
       <table class="holdings-table">
         <thead>
           <tr>
-            <th>代碼</th><th>股數</th><th>成本</th><th>現價</th><th>市值 (NT$)</th><th>報酬率</th><th>槓桿</th><th>損益 (NT$)</th>
+            <th>代碼</th><th>股數</th><th>成本</th><th>均價</th><th>現價</th><th>市值 (NT$)</th><th>報酬率</th><th>槓桿</th><th>損益 (NT$)</th>
           </tr>
         </thead>
         <tbody id="holdingsTbody">
-          <tr><td colspan="8" style="text-align:center;color:var(--text-muted);padding:20px;">載入中...</td></tr>
+          <tr><td colspan="9" style="text-align:center;color:var(--text-muted);padding:20px;">載入中...</td></tr>
         </tbody>
       </table>
     </div>
@@ -668,10 +668,12 @@ function renderCore(table) {
     const roiPct = roi ? (roi > 1 ? roi.toFixed(1) : (roi * 100).toFixed(1)) + '%' : '—';
     const isPos  = roi >= 0;
     const levBadge = lev ? `<span class="leverage-badge">${lev}x</span>` : '—';
+    const avg = (cost && shares) ? cost / shares : null;  // 均價 = 總成本 ÷ 股數
     tbody.innerHTML += `<tr>
       <td>${code}</td>
       <td>${shares ? Math.round(shares).toLocaleString() : '—'}</td>
       <td>${cost ? 'NT$' + Math.round(cost).toLocaleString() : '—'}</td>
+      <td>${avg ? avg.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : '—'}</td>
       <td>${price || '—'}</td>
       <td>${mktTw ? 'NT$' + Math.round(mktTw).toLocaleString() : '—'}</td>
       <td><span class="badge ${isPos ? 'badge-green' : 'badge-red'}">${isPos ? '+' : ''}${roiPct}</span></td>
