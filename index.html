@@ -146,7 +146,7 @@
     <div class="metric-card blue fade-in"><div class="metric-label">台股總市值</div><div class="metric-value blue" id="m-totalMkt">—</div><div class="metric-sub">NT$</div></div>
     <div class="metric-card green fade-in"><div class="metric-label">有價證券淨資產</div><div class="metric-value green" id="m-netAsset">—</div><div class="metric-sub">NT$</div></div>
     <div class="metric-card green fade-in"><div class="metric-label">現金+債券淨資產</div><div class="metric-value green" id="m-netCash">—</div><div class="metric-sub">NT$</div></div>
-    <div class="metric-card red fade-in"><div class="metric-label">淨資產距高點回落</div><div class="metric-value red" id="m-netDD">—</div><div class="metric-sub" id="m-netDDsub">—</div></div>
+    <div class="metric-card red fade-in"><div class="metric-label">淨資產距高點回落</div><div class="metric-value red" id="m-netDD">—</div><div id="m-netDDamt" style="font-family:var(--mono);font-size:14px;font-weight:600;color:var(--red);white-space:nowrap;margin-top:2px;">—</div><div class="metric-sub" id="m-netDDsub" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">—</div></div>
     <div class="metric-card amber fade-in"><div class="metric-label">整戶總槓桿率</div><div class="metric-value amber" id="m-leverage">—</div><div class="metric-sub" id="m-exposure">—</div></div>
     <div class="metric-card purple fade-in"><div class="metric-label">質押維持率</div><div class="metric-value purple" id="m-maintain">—</div><div class="metric-sub" id="m-debt">—</div></div>
     <div class="metric-card red fade-in"><div class="metric-label">斷頭預警價</div><div class="metric-value red" id="m-warning">—</div><div class="metric-sub" id="m-hprice">—</div></div>
@@ -1100,8 +1100,9 @@ const MILESTONE_COLORS = ['#10b981', '#38bdf8', '#a78bfa', '#f59e0b'];
  */
 function renderNetDrawdown(table) {
   const valEl = document.getElementById('m-netDD');
+  const amtEl = document.getElementById('m-netDDamt');
   const subEl = document.getElementById('m-netDDsub');
-  if (!valEl || !subEl) return;
+  if (!valEl || !subEl || !amtEl) return;
   const now = window._netCashNow;
   if (!now) { valEl.textContent = '—'; subEl.textContent = '讀不到 P6'; return; }
 
@@ -1113,7 +1114,7 @@ function renderNetDrawdown(table) {
   const dateLabel = (c) => {
     if (!c) return '';
     const m = String(c.v).match(/Date\((\d+),(\d+),(\d+)/);
-    if (m) return m[1] + '/' + String(+m[2] + 1).padStart(2, '0') + '/' + m[3].padStart(2, '0');
+    if (m) return String(+m[2] + 1).padStart(2, '0') + '/' + m[3].padStart(2, '0');
     return c.f || String(c.v || '');
   };
 
@@ -1128,12 +1129,14 @@ function renderNetDrawdown(table) {
   if (drop <= 0) {
     valEl.textContent = '創新高';
     valEl.className = 'metric-value green';
+    amtEl.textContent = '';
     subEl.textContent = '目前就是歷史高點';
     return;
   }
-  valEl.textContent = '-NT$' + Math.round(drop).toLocaleString();
+  valEl.textContent = '-' + pct.toFixed(1) + '%';
   valEl.className = 'metric-value red';
-  subEl.textContent = '-' + pct.toFixed(1) + '%｜高點 NT$' + Math.round(peak).toLocaleString() + '（' + peakDate + '）';
+  amtEl.textContent = '-NT$' + Math.round(drop).toLocaleString();
+  subEl.textContent = '高點 ' + Math.round(peak / 1e4).toLocaleString() + '萬（' + peakDate + '）';
 }
 
 function renderTrend(table) {
